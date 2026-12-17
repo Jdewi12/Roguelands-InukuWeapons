@@ -116,7 +116,7 @@ namespace InukuWeapons
             Texture2D staffUseTex = GadgetCoreAPI.LoadTexture2D("GauntStaffUse.png");
             Texture2D staffInvTex = GadgetCoreAPI.LoadTexture2D("GauntStaffInv.png");
             staff = new ItemInfo(ItemType.WEAPON, "Shroomstick", "Somewhat follows the \n cursor. Scales with\nMAG/2 + FTH/2", staffInvTex, 20, new EquipStats(1, 1, 0, 0, 2, 2), HeldTex: staffUseTex);
-            staff.SetWeaponInfo(new float[6] { 0, 0, 0, 0, 0.5f, 0.5f  }, (AudioClip)Resources.Load("au/i/i450"));
+            staff.SetWeaponInfo(new float[6] { 0, 0, 0, 0, 0.5f, 0.5f  }, (AudioClip)Resources.Load("au/i/i500"));
             staff.OnAttack += staff.CastGauntlet;
             staff.Register("Shroomstick");
             //Log("Staff proj id: " + staff.ProjectileID);
