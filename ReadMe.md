@@ -1,10 +1,9 @@
-Replaces the level generator for planets with custom procedural terrain generators depending on the planet type.
+Adds some new weapons, mostly dropped from minibosses.
 
-Note: The code is a bit of a mess, mainly because it was started a long time ago (over 5 years!) and I haven't taken the time to clean it up.
-
-
-To build this project without modifying the .csproj file you need to add a file called "GamePaths.xml" to the folder ABOVE this one, with the following content:
-
+All art and design is by Inukudraw, except Shroomstick and Ancient Armor.
+<br><br>
+To build this project without modifying the .csproj file you need to add a file called "GamePaths.xml" to this folder, with the following content:
+```
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
@@ -15,5 +14,5 @@ To build this project without modifying the .csproj file you need to add a file 
     <ManagedFolder>Roguelands_Data\Managed\</ManagedFolder>
   </PropertyGroup>
 </Project>
-
+```
 Note that `GamePath` may need to be changed, depending on the nature of your installation.
