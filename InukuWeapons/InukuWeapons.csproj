@@ -28,7 +28,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="0Harmony">
-      <HintPath>..\..\..\GadgetCore Roguelands\Roguelands_Data\Managed\0Harmony.dll</HintPath>
+      <HintPath>$(GamePath)$(ManagedFolder)0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
@@ -37,11 +37,11 @@
       <SpecificVersion>true</SpecificVersion>
     </Reference>
     <Reference Include="GadgetCore">
-      <HintPath>..\..\..\GadgetCore Roguelands\Roguelands_Data\Managed\GadgetCore.dll</HintPath>
+      <HintPath>$(GamePath)$(ManagedFolder)GadgetCore.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="System.Threading">
-      <HintPath>..\..\..\GadgetCore Roguelands\Roguelands_Data\Managed\System.Threading.dll</HintPath>
+      <HintPath>$(GamePath)$(ManagedFolder)System.Threading.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="UnityEngine, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
@@ -114,10 +114,42 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Delete Files="$(GamePath)GadgetCore\Mods\$(AssemblyName).zip" />
-    <Delete Files="$(TargetDir)$(AssemblyName).zip" />
-    <Exec Command="&quot;E:\Program Files\7-Zip\7z.exe&quot; a -tzip &quot;$(TargetDir)$(AssemblyName).zip&quot; &quot;$(TargetDir)*&quot; -x!&quot;$(AssemblyName).zip&quot;" />
-    <Copy SourceFiles="$(TargetDir)$(AssemblyName).zip" DestinationFolder="$(GamePath)GadgetCore\Mods\" SkipUnchangedFiles="true" />
-  </Target>
+	<UsingTask TaskName="GetFileVersion" TaskFactory="CodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.v4.0.dll">
+		<ParameterGroup>
+			<AssemblyPath ParameterType="System.String" Required="true" />
+			<Version ParameterType="System.String" Output="true" />
+			<TrimmedVersion ParameterType="System.String" Output="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System.Diagnostics" />
+			<Using Namespace="System.Text" />
+			<Using Namespace="System.Linq" />
+			<Code Type="Fragment" Language="cs">
+				<![CDATA[
+      this.Version = FileVersionInfo.GetVersionInfo(this.AssemblyPath).FileVersion;  
+      this.TrimmedVersion = this.Version.Split('.').TakeWhile(x => !x.Equals("0")).Aggregate(new StringBuilder(), (a, b) => { if (a.Length > 0) a.Append("."); a.Append(b); return a; }).ToString();
+      if (this.TrimmedVersion.IndexOf('.') == -1) this.TrimmedVersion += ".0";
+    ]]>
+			</Code>
+		</Task>
+	</UsingTask>
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<GetFileVersion AssemblyPath="$(TargetPath)">
+			<Output TaskParameter="Version" PropertyName="ModFullVersion" />
+			<Output TaskParameter="TrimmedVersion" PropertyName="AssemblyFileVersion" />
+		</GetFileVersion>
+		<ItemGroup>
+			<OldZip Include="$(TargetDir)$(AssemblyName)_v*.zip" />
+			<OldDest Include="$(GamePath)GadgetCore\Mods\$(AssemblyName)_v*.zip" />
+		</ItemGroup>
+		<Delete Files="@(OldZip)" />
+		<Delete Files="@(OldDest)" />
+		<MakeDir Directories="$(TargetDir)..\BuildCache\" />
+		<ZipDirectory SourceDirectory="$(TargetDir)" DestinationFile="$(TargetDir)..\BuildCache\$(AssemblyName)_v$(AssemblyFileVersion).zip" />
+		<Copy SourceFiles="$(TargetDir)..\BuildCache\$(AssemblyName)_v$(AssemblyFileVersion).zip" DestinationFiles="$(TargetDir)$(AssemblyName)_v$(AssemblyFileVersion).zip" />
+		<RemoveDir Directories="$(TargetDir)..\BuildCache\" />
+		<MakeDir Directories="$(GamePath)GadgetCore\Mods\" />
+		<Copy SourceFiles="$(TargetDir)$(AssemblyName)_v$(AssemblyFileVersion).zip" DestinationFiles="$(GamePath)GadgetCore\Mods\$(AssemblyName)_v$(AssemblyFileVersion).zip" />
+		<Message Importance="High" Text="Mod Exported to $(GamePath)GadgetCore\Mods\$(AssemblyName)_v$(AssemblyFileVersion).zip" />
+	</Target>
 </Project>
