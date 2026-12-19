@@ -1,4 +1,4 @@
-Adds some new weapons, mostly dropped from minibosses.
+Adds some new gear, mostly dropped from minibosses.
 
 All art and design is by Inukudraw, except Shroomstick and Ancient Armor.
 <br><br>
